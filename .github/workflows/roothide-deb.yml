@@ -1,0 +1,83 @@
+# Builds the roothide deb and publishes it as a release whenever the version of
+# the Sileo target (MARKETING_VERSION) has no release yet, i.e. after a version bump.
+name: roothide deb
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: roothide-deb
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(./Scripts/version.sh)
+          if gh release view "$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            build=false
+            echo "$version is already released, nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          else
+            build=true
+            echo "Building $version." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  deb:
+    name: Build deb
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install tools
+        run: brew install ldid dpkg
+
+      - name: Build
+        run: make package SILEO_PLATFORM=iphoneos-arm64e
+
+      - name: Check package
+        run: |
+          deb="packages/org.coolstar.sileo_${VERSION}_iphoneos-arm64e.deb"
+          dpkg-deb -I "$deb"
+          test "$(dpkg-deb -f "$deb" Version)" = "$VERSION"
+          test "$(dpkg-deb -f "$deb" Architecture)" = iphoneos-arm64e
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sileo-roothide-deb
+          path: packages/*.deb
+          if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" packages/*.deb \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Sileo $VERSION (roothide)" \
+            --notes "Add the roothide repo https://roothide.github.io/ to your package manager first, then install this deb with it."
