@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: roothide-deb
+  group: roothide-deb-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -43,13 +43,13 @@ jobs:
     name: Build deb
     needs: version
     if: needs.version.outputs.build == 'true'
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     permissions:
       contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
 
@@ -73,6 +73,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
