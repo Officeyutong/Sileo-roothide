@@ -9,6 +9,36 @@ Sileo focuses on speed, features, and a modern feel. It is made with love by peo
 
 Our official Twitter is [@GetSileo](https://twitter.com/getsileo).
 
+# Install on roothide
+
+Sileo is a regular roothide package (`iphoneos-arm64e`). It is meant for roothide jailbreaks running iOS 15 or later and doesn't need the RootHide Bootstrap app.
+
+1. Add the roothide repo to your current package manager **first** and refresh it:
+
+    ```
+    https://roothide.github.io/
+    ```
+
+2. Download the latest `org.coolstar.sileo_*_iphoneos-arm64e.deb` from [Releases](https://github.com/Officeyutong/Sileo-roothide/releases/latest).
+3. Open the deb with your package manager and install it.
+
+To convert rootless packages from within Sileo, also install `RootHide Patcher` from the same repo.
+
+## 在 roothide 上安装
+
+Sileo 是普通的 roothide 包（`iphoneos-arm64e`），面向 iOS 15 及以上的 roothide 越狱，不依赖 RootHide Bootstrap。
+
+1. **先**在你现有的包管理器里添加 roothide 源并刷新：
+
+    ```
+    https://roothide.github.io/
+    ```
+
+2. 从 [Releases](https://github.com/Officeyutong/Sileo-roothide/releases/latest) 下载最新的 `org.coolstar.sileo_*_iphoneos-arm64e.deb`。
+3. 用包管理器打开这个 deb 并安装。
+
+如果要在 Sileo 里转换 rootless 包，请再从同一个源安装 `RootHide Patcher`。
+
 # Support
 
 For support, ask in the [Sileo Discord server](https://discord.com/invite/Udn4kQg) or contact [@SileoSupport on Twitter](https://twitter.com/sileosupport).
