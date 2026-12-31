@@ -14,6 +14,58 @@ import Evander
 import BackgroundTasks
 #endif
 
+/// UIKit refuses to launch apps built with the iOS 27 SDK unless they adopt the scene lifecycle.
+/// Sileo has a single window, so this only forwards the scene events to the app delegate.
+@objc(SileoSceneDelegate)
+class SileoSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    
+    private var appDelegate: SileoAppDelegate? {
+        UIApplication.shared.delegate as? SileoAppDelegate
+    }
+    
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        NSLog("SileoLog: sceneWillConnect")
+        appDelegate?.setupInterface(window: window)
+        
+        // On a cold launch these are only delivered here
+        let urlContexts = connectionOptions.urlContexts
+        let shortcutItem = connectionOptions.shortcutItem
+        DispatchQueue.main.async {
+            self.open(urlContexts)
+            if let shortcutItem {
+                self.appDelegate?.application(UIApplication.shared, performActionFor: shortcutItem, completionHandler: { _ in })
+            }
+        }
+    }
+    
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        open(URLContexts)
+    }
+    
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        appDelegate?.application(UIApplication.shared, performActionFor: shortcutItem, completionHandler: completionHandler)
+    }
+    
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        appDelegate?.sceneDidBecomeActive()
+    }
+    
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        appDelegate?.sceneDidEnterBackground()
+    }
+    
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        appDelegate?.sceneWillEnterForeground()
+    }
+    
+    private func open(_ contexts: Set<UIOpenURLContext>) {
+        for context in contexts {
+            _ = appDelegate?.application(UIApplication.shared, open: context.url, options: [.openInPlace: context.options.openInPlace])
+        }
+    }
+}
+
 @main
 class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDelegate {
     public var window: UIWindow?
@@ -27,7 +79,10 @@ class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDe
             
             while !presenting {
                 DispatchQueue.main.sync {
-                    var vc = UIApplication.shared.keyWindow!.rootViewController!
+                    // The scene may not have connected yet, keep waiting for its window
+                    guard var vc = UIApplication.shared.keyWindow?.rootViewController else {
+                        return
+                    }
                     while vc.presentedViewController != nil {
                         vc = vc.presentedViewController!
                         if vc.isBeingDismissed {
@@ -57,8 +112,8 @@ class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDe
         return true
     }
     
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        NSLog("SileoLog: applicationDidBecomeActive")
+    func sceneDidBecomeActive() {
+        NSLog("SileoLog: sceneDidBecomeActive")
 
         // RUNNINGBOARD 3735883980 test
         // let dead10ccDirectory = URL(fileURLWithPath: jbroot("/var/mobile/Library/Caches/Sileo/"), isDirectory: true); let dead10ccFD = open(dead10ccDirectory.appendingPathComponent("dead10cc-test.lock").path, O_CREAT | O_RDWR, mode_t(0o600)); precondition(dead10ccFD >= 0 && flock(dead10ccFD, LOCK_SH | LOCK_NB) == 0, "DEAD10CC test: file lock failed"); // DEAD10CC TEST: retain the fd and lock until process exit.
@@ -105,13 +160,6 @@ class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDe
                 SileoAppDelegate.presentController(alert)
             }
         }
-        
-        guard let tabBarController = self.window?.rootViewController as? UITabBarController else {
-            fatalError("Invalid Storyboard")
-        }
-        tabBarController.delegate = self
-        tabBarController.tabBar._blurEnabled = true
-        tabBarController.tabBar.tag = WHITE_BLUR_TAG
         
         DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + .seconds(3)) {
             let updatesPrompt = UserDefaults.standard.bool(forKey: "updatesPrompt")
@@ -160,6 +208,18 @@ class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDe
                 }
             }
         }
+    }
+    
+    /// Window dependent part of the launch, run each time the window scene connects.
+    func setupInterface(window: UIWindow?) {
+        self.window = window
+        guard let tabBarController = self.window?.rootViewController as? UITabBarController else {
+            fatalError("Invalid Storyboard")
+        }
+        tabBarController.delegate = self
+        tabBarController.tabBar._blurEnabled = true
+        tabBarController.tabBar.tag = WHITE_BLUR_TAG
+        
         self.updateTintColor()
         
         // Force all view controllers to load now
@@ -434,7 +494,7 @@ class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDe
         }
     }
     
-    func applicationDidEnterBackground(_ application: UIApplication) {
+    func sceneDidEnterBackground() {
         UIColor.isTransitionLockedForiOS13Bug = true
         
         if #available(iOS 13.0, *) {
@@ -442,8 +502,8 @@ class SileoAppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDe
         }
     }
     
-    func applicationWillEnterForeground(_ application: UIApplication) {
-        NSLog("SileoLog: applicationWillEnterForeground")
+    func sceneWillEnterForeground() {
+        NSLog("SileoLog: sceneWillEnterForeground")
         UIColor.isTransitionLockedForiOS13Bug = false
     }
     

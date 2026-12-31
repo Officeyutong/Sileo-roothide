@@ -381,10 +381,20 @@ final class SourcesViewController: SileoViewController {
         }
     }
     
+    /// The tab button is a private class. The one used since iOS 27 has no `_badge`, and asking
+    /// for it through KVC would throw, so check first and simply go without the spinner.
+    private func badgeView(of item: UITabBarItem?) -> UIView? {
+        guard let button = item?.view(),
+              class_getInstanceVariable(type(of: button), "_badge") != nil else {
+            return nil
+        }
+        return button.value(forKey: "_badge") as? UIView
+    }
+    
     private func killIndicator() {
         let item = self.splitViewController?.tabBarItem
         item?.badgeValue = ""
-        let badge = item?.view()?.value(forKey: "_badge") as? UIView ?? UIView()
+        let badge = badgeView(of: item) ?? UIView()
         self.refreshControl.endRefreshing()
         self.inRefreshing = false
         let indicators = badge.subviews.filter { $0 is UIActivityIndicatorView }
@@ -405,7 +415,7 @@ final class SourcesViewController: SileoViewController {
             fatalError("OK iOS...")
         }
         let indicatorView = UIActivityIndicatorView(style: style)
-        let badge = item?.view()?.value(forKey: "_badge") as? UIView
+        let badge = badgeView(of: item)
         
         if updatingRepoList.isEmpty {
             indicatorView.frame = indicatorView.frame.offsetBy(dx: 2, dy: 2)
@@ -444,7 +454,7 @@ final class SourcesViewController: SileoViewController {
         item?.badgeValue = ""
         
         if updatingRepoList.isEmpty {
-            let badge = item?.view()?.value(forKey: "_badge") as? UIView
+            let badge = badgeView(of: item)
             guard let style = UIActivityIndicatorView.Style(rawValue: 5) else {
                 fatalError("OK iOS...")
             }
@@ -471,7 +481,7 @@ final class SourcesViewController: SileoViewController {
         item?.badgeValue = ""
 
         if updatingRepoList.isEmpty {
-            let badge = item?.view()?.value(forKey: "_badge") as? UIView
+            let badge = badgeView(of: item)
             guard let style = UIActivityIndicatorView.Style(rawValue: 5) else {
                 fatalError("OK iOS...")
             }
