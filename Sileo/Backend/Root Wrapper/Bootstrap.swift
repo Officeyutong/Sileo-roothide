@@ -10,7 +10,9 @@ import Foundation
 
 enum Bootstrap: String, Codable {
     
-    static let roothide = URL(fileURLWithPath: jbroot("/.procursus_strapped")).exists
+    // Not every roothide jailbreak ships /.procursus_strapped, so ask libroothide itself:
+    // jbroot("/") only differs from "/" when running from inside a jbroot.
+    static let roothide = jbroot("/") != "/"
     static let rootless = roothide||URL(fileURLWithPath: "/var/jb/.procursus_strapped").exists
     
     case procursus = "Procursus(roothide)"

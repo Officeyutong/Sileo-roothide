@@ -20,6 +20,11 @@ finish() {
 case "$1" in
 	(configure)
 		rm -rf $sourcesDir/../preferences.d/checkra1n
+		# Inside Sileo the app registers its own update once the user leaves the
+		# queue; doing it here would kill the running Sileo mid-transaction.
+		if [ -z "${SILEO}" ]; then
+			uicache -p /Applications/@@SILEO_APP@@ || true
+		fi
 		exit 0
 		;;
 	(triggered)
@@ -36,8 +41,5 @@ case "$1" in
 		exit 0
 		;;
 esac
-
-if [ -z "${SILEO}" ]; then echo "Not running in Sileo. Trigger UICache"; fi
-if [ -z "${SILEO}" ]; then uicache -p /Applications/@@SILEO_APP@@; fi
 
 exit 0

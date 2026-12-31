@@ -513,7 +513,7 @@ class DownloadsTableViewController: SileoViewController {
                     spawnAsRoot(args:[jbroot("/usr/bin/sbreload")])
                 
                 case .reboot, .usreboot:
-                    spawnAsRoot(args:[jbroot("/usr/bin/sync")])
+                    sync()
                     spawnAsRoot(args:[jbroot("/usr/bin/launchctl"), "reboot", "userspace"])
                 
                 case .reopen:

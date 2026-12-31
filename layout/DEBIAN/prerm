@@ -18,7 +18,11 @@ finish() {
 
 case "$1" in
 	remove|deconfigure)
-		finish uicache
+		if [ -n "${SILEO}" ]; then
+			finish uicache
+		else
+			uicache -u /Applications/@@SILEO_APP@@ || true
+		fi
 		;;
 
 	upgrade|failed-upgrade)

@@ -5191,6 +5191,7 @@
 					"$(inherited)",
 					/usr/lib/libswift/stable,
 					"@loader_path/.jbroot/usr/lib",
+					"@loader_path/.jbroot/usr/local/lib",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
@@ -5199,7 +5200,7 @@
 					"$(PROJECT_DIR)/Deps/libzstd",
 					"$(PROJECT_DIR)/Deps/liblz4",
 				);
-				MARKETING_VERSION = "2.5.1-15";
+				MARKETING_VERSION = "2.5.1-15.1";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.amywhile.sileo;
@@ -5644,6 +5645,7 @@
 					"$(inherited)",
 					/usr/lib/libswift/stable,
 					"@loader_path/.jbroot/usr/lib",
+					"@loader_path/.jbroot/usr/local/lib",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
@@ -5652,7 +5654,7 @@
 					"$(PROJECT_DIR)/Deps/libzstd",
 					"$(PROJECT_DIR)/Deps/liblz4",
 				);
-				MARKETING_VERSION = "2.5.1-15";
+				MARKETING_VERSION = "2.5.1-15.1";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.amywhile.sileo;
@@ -5709,6 +5711,7 @@
 					"$(inherited)",
 					/usr/lib/libswift/stable,
 					"@loader_path/.jbroot/usr/lib",
+					"@loader_path/.jbroot/usr/local/lib",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
@@ -5717,7 +5720,7 @@
 					"$(PROJECT_DIR)/Deps/libzstd",
 					"$(PROJECT_DIR)/Deps/liblz4",
 				);
-				MARKETING_VERSION = "2.5.1-15";
+				MARKETING_VERSION = "2.5.1-15.1";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.amywhile.sileo;

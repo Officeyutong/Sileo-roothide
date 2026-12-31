@@ -125,6 +125,11 @@ DEB_DEPENDS     = firmware (>= 11.0), firmware(>=12.2) | org.swift.libswift (>=5
 endif
 endif
 
+# roothide builds link libroothide/liblzma from the jbroot and target iOS 15+.
+ifeq ($(SILEO_PLATFORM),iphoneos-arm64e)
+DEB_DEPENDS     = firmware (>= 15.0), roothide, uikittools, coreutils (>= 8.30-1), dpkg (>= 1.19.4-1), apt (>= 1.8.2), liblzma5, libzstd1
+endif
+
 ifneq (,$(shell which xcpretty))
 ifeq ($(V),0)
 XCPRETTY := | xcpretty
@@ -301,6 +306,8 @@ package: stage
 		$(SILEO_STAGE_DIR)/DEBIAN/postinst.in > $(SILEO_STAGE_DIR)/DEBIAN/postinst
 	@chmod 0755 $(SILEO_STAGE_DIR)/DEBIAN/postinst
 	@rm -f $(SILEO_STAGE_DIR)/DEBIAN/postinst.in
+	@sed -e s/@@SILEO_APP@@/$(SILEO_APP)/ ./layout/DEBIAN/prerm > $(SILEO_STAGE_DIR)/DEBIAN/prerm
+	@chmod 0755 $(SILEO_STAGE_DIR)/DEBIAN/prerm
 	@rm -rf $(SILEO_STAGE_DIR)/DEBIAN/postinst-mac.in
 	@rm -rf $(SILEO_STAGE_DIR)/DEBIAN/prerm-mac
 	@rm -rf "$(SILEO_STAGE_DIR)/Applications/$(SILEO_APP)/Down_Down.bundle/DownView (macOS).bundle"
